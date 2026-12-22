@@ -900,6 +900,10 @@ td.tdt { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:
   .sum-cards { grid-template-columns: 1fr; }
 }
 
+/* CCO staff access link */
+#ccoManagementLink:hover { background:#eff6ff !important; }
+#ccoManagementLink:focus-visible { outline:2px solid #2563a8; outline-offset:2px; }
+@media(max-width:1100px) { header { height:auto; min-height:64px; flex-wrap:wrap; gap:8px; padding-top:8px; padding-bottom:8px; } .header-meta { flex-wrap:wrap; } }
 </style>
 </head>
 <body>
@@ -922,6 +926,7 @@ td.tdt { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:
       <button id="btnEN" class="lang-btn"        onclick="setLang('en')">EN</button>
     </div>
     <button onclick="printOverallFactSheet()" id="btnOverallPrint" style="background:#1a3a6b;border:1px solid #1a3a6b;border-radius:7px;padding:6px 13px;color:white;font-family:'Sarabun',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:background 0.15s;white-space:nowrap" onmouseover="this.style.background='#2563a8'" onmouseout="this.style.background='#1a3a6b'" data-i18n-btn="printOverall">🖨 <span data-i18n="printOverall">Overall Fact Sheet</span></button>
+    <a id="ccoManagementLink" href="https://script.google.com/macros/s/AKfycbxexdgVpeRbIs52X6Vk8YoDiZFvCwh7VoyT6gB3-yu6RsivrNp5xuJjIaVQbbFux8-lhA/exec" target="_blank" rel="noopener noreferrer" title="Staff access — Email + OTP" style="display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid #1a3a6b;border-radius:7px;padding:6px 13px;color:#1a3a6b;font-family:Sarabun,sans-serif;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap">CCO Management ↗</a>
   </div>
 </header>
 
