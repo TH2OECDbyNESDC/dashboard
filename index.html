@@ -84,9 +84,9 @@ header { background:#ffffff; border-bottom:2px solid #e5e7eb; padding:0 36px; di
 /* Segmented bar */
 .seg-track { height:22px; background:var(--sf2); border-radius:99px; border:1px solid var(--border); overflow:hidden; display:flex; }
 .seg-fill { height:100%; transition:width 0.7s ease; }
-.seg-green  { background:var(--green); }
-.seg-amber  { background:#f59e0b; }
-.seg-gray   { background:#cbd5e1; }
+.seg-green  { background:#00adb5; }
+.seg-amber  { background:#2094c4; }
+.seg-gray   { background:#c8e7f2; }
 
 .q-legend { display:flex; gap:18px; margin-top:8px; font-size:11px; color:var(--textd); flex-wrap:wrap; }
 .ql-item { display:flex; align-items:center; gap:5px; }
@@ -844,6 +844,7 @@ td.tdt { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:
   width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0;
 }
 .sdl-lbl { font-size: 11px; color: var(--textm); flex: 1; }
+.sdl-detail { display:block; font-size:10px; color:var(--textd); margin-top:2px; }
 .sdl-val { font-size: 12px; font-weight: 800; color: var(--text); }
 
 /* Progress gauge inside donut wrap */
@@ -905,7 +906,7 @@ td.tdt { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:
 #ccoManagementLink:focus-visible { outline:2px solid #2563a8; outline-offset:2px; }
 @media(max-width:1100px) { header { height:auto; min-height:64px; flex-wrap:wrap; gap:8px; padding-top:8px; padding-bottom:8px; } .header-meta { flex-wrap:wrap; } }
 /* Formal opinion and snapshot additions */
-.summary-metrics { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:10px; align-items:stretch; }
+.summary-metrics { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; align-items:stretch; }
 .tracking-snapshots { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px; margin:0 0 24px; }
 .snapshot-heading { display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
 .snapshot-heading .prog-title { margin:0; }
@@ -923,8 +924,9 @@ td.tdt { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:
 .pc-connector { flex:0 1 14px; min-width:3px; }
 .pc-step-lbl { overflow-wrap:normal; font-size:8px; }
 .opinion-status { font-size:10px; font-weight:700; margin-top:8px; color:#276749; display:flex; gap:6px; flex-wrap:wrap; }
-.opinion-chip { border:1px solid #b5d8c4; background:#edf8f0; border-radius:4px; padding:2px 6px; }
-.opinion-chip.review-partial { color:#1a3a6b; border-color:#adc6e6; background:#eff6ff; }
+.opinion-chip { color:#276e49; border:1px solid #b5d8c4; background:#e9f5ec; border-radius:4px; padding:2px 6px; }
+.opinion-chip.review-partial { color:#151580; border-color:#b6b6dc; background:#efeffb; }
+.opinion-chip.initial-discussion { color:#596579; border-color:#c7cdd4; background:#eceef0; }
 .opinion-source { align-self:center; color:var(--textd); font-weight:400; }
 .pc-agency.epoc-agencies,.row-agency.epoc-agencies { white-space:normal; overflow:visible; overflow-wrap:anywhere; }
 .tlc.opinion-unrecorded { background:#fff; border-color:#b5d8c4; color:#276749; }
@@ -1645,7 +1647,7 @@ function latestStage(item) {
   return 'q_submitted';
 }
 const LATEST_STAGE_KEYS = ['q_none','q_progress','q_submitted','initial','fact_finding','partial_review','accession_review','technical_awaiting','technical_done','formal_awaiting','formal_done'];
-const LATEST_STAGE_COLOR={q_none:'#1c91b9',q_progress:'#1c91b9',q_submitted:'#00a9ad',initial:'#8e99a8',fact_finding:'#7549e8',partial_review:'#1d197c',accession_review:'#1d197c',technical_awaiting:'#729c8b',technical_done:'#276749',formal_awaiting:'#85a995',formal_done:'#276749'};
+const LATEST_STAGE_COLOR={q_none:'#2094c4',q_progress:'#2094c4',q_submitted:'#00adb5',initial:'#8e99a8',fact_finding:'#7550e6',partial_review:'#151580',accession_review:'#151580',technical_awaiting:'#729c8b',technical_done:'#276e49',formal_awaiting:'#85a995',formal_done:'#276e49'};
 function latestStageLabel(stage,language=lang) {
   const labels={
     q_none:language==='en'?'Awaiting Questionnaire':'รอรับ Questionnaire',
@@ -1844,8 +1846,14 @@ function renderSummary() {
 
   // Count each entity once, at its latest stage (not cumulative milestones).
   const c=latestCounts(committees), w=latestCounts(wps);
-  const cAR=c.partial_review+c.accession_review, wAR=w.partial_review+w.accession_review;
-  const slices=LATEST_STAGE_KEYS.filter(k=>!k.startsWith('technical_')).map(k=>({label:latestStageLabel(k),count:c[k],color:LATEST_STAGE_COLOR[k]}));
+  // Match the five upper cards, combining their secondary counts only for the donut.
+  const slices=[
+    {label:lang==='en'?'Questionnaire (waiting / in progress)':'Questionnaire (รอรับ / กำลังจัดทำ)',count:c.q_none+c.q_progress,color:'#2094c4',detail:lang==='en'?`In progress ${c.q_progress} · Awaiting ${c.q_none}`:`กำลังจัดทำ ${c.q_progress} · รอรับ ${c.q_none}`},
+    {label:t('qSubmitted'),count:c.q_submitted,color:'#00adb5'},
+    {label:t('ffMissionCard'),count:c.fact_finding+c.initial,color:'#7550e6',detail:c.initial?`Fact-finding ${c.fact_finding} · Initial Discussion ${c.initial}`:''},
+    {label:t('arCard'),count:c.accession_review+c.partial_review,color:'#151580',detail:`Full ${c.accession_review} · Partial Review ${c.partial_review}`},
+    {label:t('foCard'),count:c.formal_done+c.formal_awaiting,color:'#276e49',detail:`${t('opinionReceived')} ${c.formal_done} · ${t('opinionAwaiting')} ${c.formal_awaiting}`}
+  ];
 
   // SVG donut (r=70, stroke=26, cx=cy=80, viewBox 160x160)
   const CX=110, CY=110, R=78, SW=30;
@@ -1874,14 +1882,14 @@ function renderSummary() {
   const donutSVG = `<svg viewBox="0 0 ${CX*2} ${CY*2}" width="200" height="200" style="flex-shrink:0">
     <circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="#f0f4f8" stroke-width="${SW}"/>
     ${paths}
-    <text x="${CX}" y="${CY-8}" text-anchor="middle" font-size="30" font-weight="800" fill="#1a3a6b" font-family="Sarabun,sans-serif">${nC}</text>
+    <text x="${CX}" y="${CY-8}" text-anchor="middle" font-size="30" font-weight="800" fill="#151580" font-family="Sarabun,sans-serif">${nC}</text>
     <text x="${CX}" y="${CY+16}" text-anchor="middle" font-size="12" fill="#9ca3af" font-family="Sarabun,sans-serif">${t('committees')}</text>
   </svg>`;
 
   const legendHtml = slices.map(s => `
     <div class="sdl-item">
       <div class="sdl-dot" style="background:${s.color}"></div>
-      <div class="sdl-lbl">${s.label} (${s.count})</div>
+      <div class="sdl-lbl">${s.label} (<strong>${s.count}</strong>)${s.detail?`<span class="sdl-detail">${s.detail}</span>`:''}</div>
     </div>`).join('');
 
   function metricCard(color, lbl, val, denom, sublbl) {
@@ -1899,22 +1907,18 @@ function renderSummary() {
     </div>`;
   }
 
-  // Current-stage summaries, with partial/full accession reviews clearly separated.
+  // Five original cards per level. Main and secondary figures are disjoint latest statuses.
   const cLbl=t('committees'), wLbl=t('workingParties');
-  const breakdown=(o)=>'Partial: '+o.partial_review+' · Full: '+o.accession_review;
-  const stageMetric=(k,o,n,sub)=>metricCard(LATEST_STAGE_COLOR[k],latestStageLabel(k),o[k],n,sub||'');
-  const currentLabel=lang==='en'?'Latest status · one entity counted once':'สถานะล่าสุด · นับรายการละ 1 สถานะ';
+  const currentLabel=lang==='en'?'Latest status · main and secondary counts do not overlap':'สถานะล่าสุด · ตัวเลขหลักและสถานะย่อยไม่นับซ้ำ';
+  const secondary=(label,count)=>`${label}: <strong>${count}</strong>`;
   const countStages=(o,n,label,isWP)=>`
       <div class="summary-metrics">
         <div style="font-size:10px;font-weight:800;color:var(--navy);grid-column:1/-1;margin-bottom:-2px">${label} (${n}) · ${currentLabel}</div>
-        ${stageMetric('q_none',o,n,label)}
-        ${stageMetric('q_progress',o,n,label)}
-        ${stageMetric('q_submitted',o,n,label)}
-        ${isWP||o.initial?stageMetric('initial',o,n,label):''}
-        ${stageMetric('fact_finding',o,n,label)}
-        ${metricCard('#1d197c',t('arCard'),o.partial_review+o.accession_review,n,breakdown(o))}
-        ${isWP?stageMetric('technical_done',o,n,t('opinionReceived')+' · '+t('opinionAwaiting')+': '+o.technical_awaiting):stageMetric('formal_awaiting',o,n,label)}
-        ${!isWP?stageMetric('formal_done',o,n,t('opinionReceived')):o.technical_awaiting?stageMetric('technical_awaiting',o,n,label):''}
+        ${metricCard('#2094c4',t('qInProgress'),o.q_progress,n,secondary(latestStageLabel('q_none'),o.q_none))}
+        ${metricCard('#00adb5',t('qSubmitted'),o.q_submitted,n,label)}
+        ${metricCard('#7550e6',t('ffMissionCard'),o.fact_finding,n,(isWP||o.initial)?secondary('Initial Discussion',o.initial):label)}
+        ${metricCard('#151580',t('arCard'),o.accession_review,n,secondary('Partial Review',o.partial_review))}
+        ${metricCard('#276e49',isWP?t('technicalOpinion'):t('foCard'),isWP?o.technical_done:o.formal_done,n,t('opinionReceived')+' · '+secondary(t('opinionAwaiting'),isWP?o.technical_awaiting:o.formal_awaiting))}
       </div>`;
   document.getElementById('sumRow').innerHTML=`<div style="display:flex;flex-direction:column;gap:11px;margin-bottom:14px">${countStages(c,nC,cLbl,false)}${countStages(w,nW,wLbl,true)}</div>`;
 
@@ -1924,7 +1928,7 @@ function renderSummary() {
 
       <!-- LEFT: donut + legend + gauge -->
       <div class="sum-donut-wrap">
-        <div class="sum-donut-title">${t('progressOverview')}</div>
+        <div class="sum-donut-title">${t('progressOverview')} <span style="font-weight:400;text-transform:none;letter-spacing:0">· ${lang==='en'?'5 groups (including secondary statuses)':'5 กลุ่ม (รวมสถานะย่อย)'}</span></div>
         <div class="sum-donut-body">
           ${donutSVG}
           <div class="sum-donut-legend">
@@ -1951,9 +1955,9 @@ function renderSummary() {
           </div>
           <div class="seg-track" id="qBarWP"></div>
           <div class="q-legend" style="margin-top:10px">
-            <div class="ql-item"><div class="ql-dot" style="background:var(--green)"></div> <span data-i18n="submitted">${t('submitted')}</span></div>
-            <div class="ql-item"><div class="ql-dot" style="background:#f59e0b"></div> <span data-i18n="inProgress">${t('inProgress')}</span></div>
-            <div class="ql-item"><div class="ql-dot" style="background:#cbd5e1"></div> <span data-i18n="notReceived">${t('notReceived')}</span></div>
+            <div class="ql-item"><div class="ql-dot" style="background:#00adb5"></div> <span data-i18n="submitted">${t('submitted')}</span></div>
+            <div class="ql-item"><div class="ql-dot" style="background:#2094c4"></div> <span data-i18n="inProgress">${t('inProgress')}</span></div>
+            <div class="ql-item"><div class="ql-dot" style="background:#c8e7f2;box-shadow:inset 0 0 0 1px #2094c4"></div> <span data-i18n="notReceived">${t('notReceived')}</span></div>
           </div>
         </div>
       </div>
@@ -1978,9 +1982,9 @@ function renderProgress() {
       <div class="seg-fill seg-amber" style="width:${(prog/n*100).toFixed(1)}%"></div>
       <div class="seg-fill seg-gray"  style="width:${(none/n*100).toFixed(1)}%"></div>`;
     document.getElementById(countsId).innerHTML = `
-      <div class="q-count-item"><div class="q-dot" style="background:var(--green)"></div> ${t('submittedCount')}: <strong>${sub}/${n}</strong></div>
-      <div class="q-count-item"><div class="q-dot" style="background:#f59e0b"></div> ${t('inProgCount')}: <strong>${prog}/${n}</strong></div>
-      <div class="q-count-item"><div class="q-dot" style="background:#cbd5e1"></div> ${t('notRecvCount')}: <strong>${none}/${n}</strong></div>`;
+      <div class="q-count-item"><div class="q-dot" style="background:#00adb5"></div> ${t('submittedCount')}: <strong>${sub}/${n}</strong></div>
+      <div class="q-count-item"><div class="q-dot" style="background:#2094c4"></div> ${t('inProgCount')}: <strong>${prog}/${n}</strong></div>
+      <div class="q-count-item"><div class="q-dot" style="background:#c8e7f2;box-shadow:inset 0 0 0 1px #2094c4"></div> ${t('notRecvCount')}: <strong>${none}/${n}</strong></div>`;
   }
 
   const committees = liveData.filter(d => d.type === 'committee');
@@ -2139,22 +2143,26 @@ function stepsFor(item) {
   return ({q_none:0,q_progress:1,q_submitted:2,initial:2,fact_finding:3,partial_review:3,accession_review:4,technical_awaiting:4,technical_done:5,formal_awaiting:4,formal_done:5})[stage]||0;
 }
 
-function cardPalette(steps) {
-  if (steps >= 3) return { border:'#16a34a', bar:'#16a34a', badge:'#16a34a', fill:'#f0fdf4', conn:'#86efac' };
-  if (steps >= 1) return { border:'#d97706', bar:'#d97706', badge:'#d97706', fill:'#fffbeb', conn:'#fcd34d' };
-  return              { border:'#dc2626', bar:'#dc2626', badge:'#dc2626', fill:'#fef2f2', conn:'#fca5a5' };
+// Card tint follows the entity's latest status, not the number of completed steps.
+function cardPalette(item) {
+  const stage=latestStage(item);
+  const group=stage.startsWith('formal_')||stage.startsWith('technical_')?'formal_done':stage;
+  const color=LATEST_STAGE_COLOR[group]||LATEST_STAGE_COLOR.initial;
+  const fills={q_none:'#eef8fc',q_progress:'#eef8fc',q_submitted:'#e8f9f9',initial:'#eceef0',fact_finding:'#f0edfa',partial_review:'#efeffb',accession_review:'#efeffb',formal_done:'#e9f5ec'};
+  return {border:color,bar:color,badge:color,fill:fills[group]||fills.initial,conn:color};
 }
 
 function stepPipelineHTML(item, steps, pal) {
   const LABELS = [t('stepQ1')||'Q Received', t('stepQ2')||'Q Complete', t('stepFF')||'Fact-Finding', t('stepAR')||'Accession Review', finalOpinionLabel(item)];
+  const stageColors=[LATEST_STAGE_COLOR.q_progress,LATEST_STAGE_COLOR.q_submitted,LATEST_STAGE_COLOR.fact_finding,LATEST_STAGE_COLOR.accession_review,LATEST_STAGE_COLOR.formal_done];
   return LABELS.map((lbl, i) => {
     const done   = i < steps;
     const awaiting = (i===4 && ['formal_awaiting','technical_awaiting'].includes(latestStage(item))) || (i===3 && latestStage(item)==='partial_review');
-    const cirBg = done ? (i===4?'#276749':pal.badge) : awaiting?'white':'#e5e7eb';
-    const cirBd = done ? (i===4?'#276749':pal.badge) : awaiting?(i===4?'#276749':'#1a3a6b'):'#d1d5db';
+    const cirBg = done ? stageColors[i] : awaiting?'white':'#e5e7eb';
+    const cirBd = done || awaiting ? stageColors[i] : '#d1d5db';
     const icon = done ? '✓' : String(i+1);
     const conn   = i < LABELS.length - 1
-      ? `<div class="pc-connector" style="background:${i < steps - 1 ? pal.conn : '#e5e7eb'}"></div>` : '';
+      ? `<div class="pc-connector" style="background:${i < steps - 1 ? stageColors[i] : '#e5e7eb'}"></div>` : '';
     return `<div class="pc-step">
       <div class="pc-step-circle" style="background:${cirBg};border-color:${cirBd};color:${done?'white':awaiting?cirBd:'#9ca3af'}">
         ${icon}
@@ -2180,7 +2188,7 @@ function renderGrouped(data) {
     const agency = isEPOC(item) ? agencyLines.join(' · ') : (agencyLines[0] || '—');
     const name    = item.workingParty.replace(/\s*[–—-]\s*ระดับคณะกรรมการ/g,'').trim();
     const steps   = stepsFor(item);
-    const pal     = cardPalette(steps);
+    const pal     = cardPalette(item);
     const pipeline= stepPipelineHTML(item, steps, pal);
     return `
       <div id="card-${item.id}" class="prog-card${extraClass?' '+extraClass:''}" style="border-color:${pal.border}"
@@ -2201,7 +2209,7 @@ function renderGrouped(data) {
           <div class="pc-pipeline">${pipeline}</div>
           ${latestStage(item)==='initial'||latestStage(item)==='partial_review'||hasOpinionStatus(item)?`<div class="opinion-status">
             ${latestStage(item)==='partial_review'?'<span class="opinion-chip review-partial">Accession Review: '+t('partialReview')+'</span>':''}
-            ${latestStage(item)==='initial'?'<span class="opinion-chip review-partial">Initial Discussion</span>':''}
+            ${latestStage(item)==='initial'?'<span class="opinion-chip initial-discussion">Initial Discussion</span>':''}
             ${hasOpinionStatus(item)?`<span class="opinion-chip">${finalOpinionLabel(item)}: ${opinionLabel(finalOpinionStatus(item))}</span>`:''}
             ${finalOpinionSnapshot(item)?'<span class="opinion-source">'+t('snapshotSource')+'</span>':''}
           </div>`:''}
@@ -2921,9 +2929,10 @@ function buildExpandHTML(item) {
 
   // Technical Review Timeline
   const ffS = factFindingStatus(item), arS = reviewStatus(item);
-  function stColor(s,isFF) {
-    if (s==='done')    return '#15803d';
-    if (s==='pending') return '#2563a8';
+  function stColor(s,stage) {
+    if(stage==='q') return item.questionnaireStatus==='submitted' ? LATEST_STAGE_COLOR.q_submitted : LATEST_STAGE_COLOR.q_progress;
+    if(s==='done'||s==='partial') return LATEST_STAGE_COLOR[stage];
+    if(s==='pending') return '#2563a8';
     return '#9ca3af';
   }
   function stTxt(s,isQ) {
@@ -2937,11 +2946,11 @@ function buildExpandHTML(item) {
     <thead><tr><th>Stage</th><th>Scheduled Date</th><th>Status</th></tr></thead>
     <tbody>
       <tr><td>Questionnaire</td><td><strong>${item.questionnaireDate||'—'}</strong></td>
-          <td style="font-weight:700;color:${stColor(null,true)}">${stTxt(null,true)}</td></tr>
+          <td style="font-weight:700;color:${stColor(null,'q')}">${stTxt(null,true)}</td></tr>
       <tr><td>Fact-finding Mission</td><td><strong>${item.factFinding||'—'}</strong></td>
-          <td style="font-weight:700;color:${stColor(reviewClass(ffS))}">${reviewLabel(ffS)}</td></tr>
+          <td style="font-weight:700;color:${stColor(ffS,'fact_finding')}">${reviewLabel(ffS)}</td></tr>
       <tr><td>Accession Review</td><td><strong>${item.accessionReview||'—'}</strong></td>
-          <td style="font-weight:700;color:${stColor(reviewClass(arS))}">${reviewLabel(arS)}</td></tr>
+          <td style="font-weight:700;color:${stColor(arS,'accession_review')}">${reviewLabel(arS)}</td></tr>
       <tr><td>${finalOpinionLabel(item)}</td><td><strong>${finalOpinionDate(item)}</strong></td><td style="font-weight:700;color:${opinionColor(finalOpinionStatus(item))}">${opinionLabel(finalOpinionStatus(item))}</td></tr>
     </tbody></table>`;
 
@@ -3016,7 +3025,7 @@ function toggleCard(id, event) {
         panel.innerHTML = buildExpandHTML(item);
         panel.dataset.built = '1';
         // Tint expand panel to match card colour
-        const pal = cardPalette(stepsFor(item));
+        const pal = cardPalette(item);
         panel.style.setProperty('--expand-bg', pal.fill);
         panel.style.setProperty('--expand-bd', pal.border);
         panel.style.borderColor = pal.border;
